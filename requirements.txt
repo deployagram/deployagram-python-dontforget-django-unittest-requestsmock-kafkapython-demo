@@ -1,0 +1,6 @@
+Django==5.2.*
+requests==2.32.*
+requests-mock==1.12.*
+kafka-python==3.0.*
+testcontainers==4.15.*
+packaging
