@@ -42,3 +42,14 @@ def publish_suggestion(bootstrap_servers: str, address: str) -> None:
         producer.send(TOPIC, key=address, value={"email": address, "suggestion": BOOK}).get(timeout=10)
     finally:
         producer.close()
+
+
+# The names Deployagram records the calls by: DontForget calls the Emailer, namespaced as the Emailer is.
+CALLER = "DontForget"
+EMAILER = "ORG_ctm_01m2zttafctbr81r36aem7z8qw:Emailer"
+
+
+def deployagram_logger():
+    from deployagram_unittest import shared_environment
+
+    return shared_environment().logger_client()

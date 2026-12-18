@@ -38,7 +38,7 @@ tests/
     __init__.py                   sets up Django for the tests
     kafka_stack.py                Kafka in Docker, on a network of its own
     support.py                    the test data, and the publisher that writes the suggestion as JSON
-    test_dontforget_processing.py the suggestion is emailed; the email's body and surnames
+    test_dontforget_processing.py the suggestion is emailed; the email's body and surnames (Deployagram instrumented)
 ```
 
 ## Run the application
@@ -57,6 +57,26 @@ python3.13 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m unittest
 ```
+
+## Deployagram
+
+The tests are instrumented with Deployagram. The calls are recorded on the Collector:
+
+| Call | How it is recorded |
+|---|---|
+| Kafka → DontForget (the consumed message) | `deployagram-kafka-python` `RecordingConsumer` records each record as it is read, before DontForget handles it |
+| DontForget → Emailer (the HTTP call) | `deployagram-requests-mock` `RecordingRequestsMock` records each stubbed call from the stub's answer callback |
+
+* `tests/__init__.py` starts the Collector in Kafka runtime mode. The Kafka test starts Kafka in Docker on a network of its own, attaches
+  the Collector to that network, and detaches it at the end.
+* There is no Proxy, so the run does not start one. The Emailer is named `ORG_ctm_01m2zttafctbr81r36aem7z8qw:Emailer`.
+* Each test's end is marked as `DontForget.<test method>` (`deployagram-unittest`).
+* `.github/workflows/prod-release.yml` starts a Collector before the build, marks the test run complete, runs the contract query, flushes the
+  run to Deployagram Cloud, and runs the contract check.
+
+To run the tests with Deployagram, copy the `.env` and `.deployagram` files into this folder. Neither is checked in.
+
+The `deployagram-*` packages (`deployagram-environment`, `deployagram-kafka`, `deployagram-kafka-python`, `deployagram-requests-mock`, `deployagram-unittest`, `deployagram-core`, `deployagram-logger-client`) are pinned in `requirements.txt`, so `pip install -r requirements.txt` installs them from PyPI.
 
 ## License Files
 
